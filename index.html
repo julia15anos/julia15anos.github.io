@@ -5,99 +5,141 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Júlia 15 anos | Álbum Digital</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
 <style>
-  * { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-  body {
-    margin: 0;
-    min-height: 100dvh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(145deg, #07152e, #163b80);
-    color: #ffffff;
-    font-family: Georgia, serif;
-    text-align: center;
-    padding: 25px;
-  }
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e4eaf5, #ffffff, #dce4f3);
+  color: #172c58;
+  font-family: 'Montserrat', sans-serif;
+  text-align: center;
+  padding: 20px;
+}
 
-  main {
-    width: 100%;
-    max-width: 420px;
-    padding: 40px 25px;
-    border: 1px solid #c4cddd;
-    border-radius: 24px;
-  }
+main {
+  width: 100%;
+  max-width: 440px;
+  padding: 24px 28px 35px;
+  background: linear-gradient(160deg, #ffffff, #f5f6fa);
+  border: 1px solid #b8c2d3;
+  border-radius: 24px;
+  box-shadow: 0 12px 40px rgba(20, 40, 80, 0.12);
+}
 
-  .coroa {
-    font-size: 60px;
-    color: #dce3ef;
-  }
+.logo {
+  width: 100%;
+  max-width: 320px;
+  display: block;
+  margin: -20px auto -25px;
+}
 
-  h1 {
-    font-size: 65px;
-    font-weight: normal;
-    margin: 5px 0;
-    font-style: italic;
-  }
+.data {
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: #63718a;
+  margin: 0 0 25px;
+}
 
-  h2 {
-    font-weight: normal;
-    letter-spacing: 6px;
-    margin: 0;
-  }
+.linha {
+  width: 70px;
+  height: 1px;
+  background: #a7b3c9;
+  margin: 22px auto;
+}
 
-  .data {
-    color: #c4cddd;
-    letter-spacing: 3px;
-    margin: 20px 0 35px;
-  }
+h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+  margin: 15px 0;
+}
 
-  p {
-    line-height: 1.6;
-  }
+p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #53617a;
+  margin-bottom: 25px;
+}
 
-  button {
-    width: 100%;
-    padding: 16px;
-    margin-top: 15px;
-    border: 1px solid #dce3ef;
-    border-radius: 12px;
-    background: #eef2fa;
-    color: #10264e;
-    font-size: 17px;
-  }
+button {
+  width: 100%;
+  min-height: 55px;
+  margin-top: 12px;
+  padding: 15px;
+  border: 1px solid #a8b6ce;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #142952, #284c91);
+  color: #ffffff;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
 
-  button:disabled {
-    opacity: 0.7;
-  }
+.secundario {
+  background: #ffffff;
+  color: #172c58;
+}
 
-  footer {
-    margin-top: 35px;
-    font-size: 13px;
-    color: #c4cddd;
-  }
+button:disabled {
+  cursor: not-allowed;
+}
+
+footer {
+  margin-top: 28px;
+  color: #63718a;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.frase {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 21px;
+  font-style: italic;
+  color: #344c77;
+}
 </style>
 </head>
+
 <body>
 <main>
-  <div class="coroa">♕</div>
-  <h1>Júlia</h1>
-  <h2>15 ANOS</h2>
+
+  <img class="logo" src="logo-julia.png" alt="Júlia 15 anos">
+
   <div class="data">16.01.2027</div>
 
-  <h3>Nosso álbum de memórias</h3>
+  <div class="linha"></div>
 
-  <p>Registre momentos especiais e compartilhe
-  as lembranças desta noite inesquecível!</p>
+  <h1>Nosso álbum de memórias</h1>
 
-  <button disabled>📷 Tirar foto</button>
-  <button disabled>♡ Ver galeria</button>
+  <p>
+    Eternize os momentos especiais desta noite
+    e compartilhe suas lembranças conosco.
+  </p>
+
+  <button disabled>📷 &nbsp; Tirar foto</button>
+
+  <button class="secundario" disabled>
+    ♡ &nbsp; Ver galeria
+  </button>
 
   <footer>
-    Álbum em preparação<br>
-    Cada momento, uma lembrança.
+    <div class="frase">
+      Cada momento, uma lembrança.
+    </div>
+    <div>Álbum em preparação</div>
   </footer>
+
 </main>
 </body>
 </html>
