@@ -294,15 +294,11 @@ $("send-photo").onclick = async () => {
   if (!draft || !$("photo-consent").checked) return;
   const photo = draft;
   for (const id of ["send-photo", "cancel-photo", "photo-consent", "take-photo"]) $(id).disabled = true;
-  note("photo-status", "Enviando e analisando a foto…");
+  note("photo-status", "Enviando a foto…");
   try {
-    const result = await photoApi("guest", "submit", { id: photo.id }, { body: photo.image, type: "image/jpeg" });
+    await photoApi("guest", "submit", { id: photo.id }, { body: photo.image, type: "image/jpeg" });
     clearPreview();
-    note("access-status", {
-      approved: "Sua foto foi aprovada e já está na galeria.",
-      pending: "Sua foto está privada, aguardando revisão da família.",
-      blocked: "Sua foto não foi liberada pelo filtro de segurança.",
-    }[result.status] ?? "O servidor recebeu a foto.");
+    note("access-status", "Sua foto já está na galeria.");
   } catch (error) {
     note("photo-status", error.message);
     $("send-photo").disabled = false;
@@ -653,7 +649,7 @@ footer {
     <button id="open-gallery" class="secundario">♡ &nbsp; Ver galeria</button>
     <details id="privacy">
       <summary>Privacidade das fotos</summary>
-      <p>Envie apenas fotos de pessoas que concordaram com o compartilhamento. Para menores de idade, converse com o responsável. A versão com moldura é analisada pelo Sightengine. Convidados com acesso ao álbum podem ver e baixar as fotos aprovadas. Fale com a família da Júlia para pedir a retirada de uma foto ou use o botão Denunciar na galeria.</p>
+      <p>Envie apenas fotos de pessoas que concordaram com o compartilhamento. Para menores de idade, converse com o responsável. Ao enviar, a foto com moldura fica disponível para os convidados do álbum verem e baixarem. Fale com a família da Júlia para pedir a retirada de uma foto ou use o botão Denunciar na galeria.</p>
     </details>
   </section>
 
@@ -661,7 +657,7 @@ footer {
     <h2 id="preview-title">Sua foto com moldura</h2>
     <img id="photo-preview" alt="Prévia da foto com a moldura da Júlia">
     <label class="photo-consent"><input id="photo-consent" type="checkbox"> Tenho autorização das pessoas da foto ou dos responsáveis por menores de idade para compartilhar esta imagem no álbum.</label>
-    <button id="send-photo" disabled>Enviar para análise</button>
+    <button id="send-photo" disabled>Enviar foto</button>
     <button id="cancel-photo" class="secundario">Cancelar</button>
     <p id="photo-status" role="status"></p>
   </section>
