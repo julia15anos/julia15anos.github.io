@@ -210,37 +210,60 @@ function photoBlob(canvas, quality) {
   return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
 }
 
+function drawFrame(ctx, frame, width, height, unit) {
+  // Keep the ornate corners at their original proportions. Only the bands between them stretch.
+  const sx = [0, 224, frame.naturalWidth - 224, frame.naturalWidth];
+  const sy = [0, 224, frame.naturalHeight - 328, frame.naturalHeight];
+  const dx = [0, Math.round(224 * unit), width - Math.round(224 * unit), width];
+  const dy = [0, Math.round(224 * unit), height - Math.round(328 * unit), height];
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 3; x++) {
+      ctx.drawImage(frame, sx[x], sy[y], sx[x + 1] - sx[x], sy[y + 1] - sy[y],
+        dx[x], dy[y], dx[x + 1] - dx[x], dy[y + 1] - dy[y]);
+    }
+  }
+}
+
 async function makeFrame(file) {
   if (file.size > 35 * 1024 * 1024) throw new Error("A foto é muito grande. Tire outra foto para o álbum.");
   const source = URL.createObjectURL(file);
   try {
     const image = new Image();
     image.src = source;
-    await image.decode();
-    const scale = Math.min(1440 / image.naturalWidth, 1440 / image.naturalHeight);
+    const frame = new Image();
+    frame.src = "moldura-base-julia.png";
+    const logo = document.querySelector("main > .logo");
+    await Promise.all([image.decode(), frame.decode(), logo.decode()]);
+
+    // The server accepts JPEGs up to 1600 pixels, including the frame.
+    const shortSide = Math.min(image.naturalWidth, image.naturalHeight);
+    const scale = Math.min(1, 1540 / (image.naturalWidth + shortSide * 0.132),
+      1540 / (image.naturalHeight + shortSide * 0.365));
     const width = Math.max(1, Math.round(image.naturalWidth * scale));
     const height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const unit = Math.max(0.015, Math.min(width, height) / 1000);
+    const side = Math.max(1, Math.round(66 * unit));
+    const top = Math.max(1, Math.round(65 * unit));
+    const bottom = Math.max(5, Math.round(300 * unit));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.max(width + 56, 360);
-    canvas.height = height + 144;
+    canvas.width = width + side * 2;
+    canvas.height = height + top + bottom;
     const ctx = canvas.getContext("2d", { alpha: false });
-    const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    gradient.addColorStop(0, "#e4eaf5");
-    gradient.addColorStop(0.48, "#fffefe");
-    gradient.addColorStop(1, "#dce4f3");
-    ctx.fillStyle = gradient;
+    ctx.fillStyle = "#f3eee9";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#a7b3c9";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
-    ctx.drawImage(image, (canvas.width - width) / 2, 28, width, height);
+    ctx.drawImage(image, side, top, width, height);
+    drawFrame(ctx, frame, canvas.width, canvas.height, unit);
+
+    const logoWidth = 300 * unit;
+    const logoHeight = logoWidth * 1360 / 1835;
+    const footerY = canvas.height - bottom;
+    ctx.drawImage(logo, 95, 319, 1835, 1360, (canvas.width - logoWidth) / 2,
+      footerY + 13 * unit, logoWidth, logoHeight);
     ctx.textAlign = "center";
-    ctx.fillStyle = "#172c58";
-    ctx.font = "italic 44px Georgia, serif";
-    ctx.fillText("Júlia • 15 anos", canvas.width / 2, height + 81);
-    ctx.fillStyle = "#53617a";
-    ctx.font = "18px Georgia, serif";
-    ctx.fillText("16.01.2027", canvas.width / 2, height + 111);
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#22355d";
+    ctx.font = Math.max(3, 21 * unit) + "px Georgia, serif";
+    ctx.fillText("16.01.2027", canvas.width / 2, canvas.height - 43 * unit);
 
     for (const quality of [0.88, 0.76, 0.64, 0.52, 0.38, 0.25]) {
       const blob = await photoBlob(canvas, quality);
