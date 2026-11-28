@@ -333,6 +333,19 @@ async function download(id) {
   anchor.click();
 }
 
+function confirmPhotoAction(title, message, label) {
+  const dialog = $("confirm-dialog");
+  if (dialog.open) return Promise.resolve(false);
+  note("confirm-title", title);
+  note("confirm-message", message);
+  note("confirm-submit", label);
+  dialog.returnValue = "";
+  return new Promise((resolve) => {
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true });
+    dialog.showModal();
+  });
+}
+
 function photoCard(photo, mode) {
   const card = document.createElement("article");
   if (photo.url) {
@@ -355,14 +368,14 @@ function photoCard(photo, mode) {
     };
     if (["pending", "hidden"].includes(photo.status)) actions.append(makeButton("Aprovar", () => manage("approve")));
     if (photo.status === "approved") actions.append(makeButton("Ocultar", () => manage("hide")));
-    actions.append(makeButton("Excluir", () => {
-      if (confirm("Excluir esta foto do álbum permanentemente?")) return manage("delete");
+    actions.append(makeButton("Excluir", async () => {
+      if (await confirmPhotoAction("Excluir foto", "A foto será removida permanentemente do álbum.", "Excluir foto")) return manage("delete");
     }));
   } else {
     actions.append(
       makeButton("Baixar", () => download(photo.id)),
       makeButton("Denunciar", async () => {
-        if (!confirm("Enviar uma denúncia sobre esta foto à família da Júlia?")) return;
+        if (!await confirmPhotoAction("Denunciar foto", "A denúncia ficará disponível no painel da família da Júlia.", "Enviar denúncia")) return;
         await photoApi("guest", "report", { id: photo.id });
         note("gallery-status", "Denúncia enviada à família da Júlia.");
       }),
@@ -516,7 +529,16 @@ h2 { font: 600 27px 'Cormorant Garamond', Georgia, serif; margin-bottom: 12px; }
 .photo-actions, #gallery-pages { display: flex; flex-wrap: wrap; gap: 6px; }
 .photo-actions button, #gallery-pages button { flex: 1 1 100px; min-height: 44px; font-size: 12px; padding: 7px; }
 footer a { color: #53617a; }
-</style>
+
+#confirm-dialog {
+  width: min(360px, calc(100% - 32px));
+  padding: 20px;
+  border: 1px solid #b8c2d3;
+  border-radius: 18px;
+  color: #172c58;
+  background: #f5f6fa;
+}
+#confirm-dialog::backdrop { background: rgb(20 41 82 / 45%); }</style>
 <title>Júlia 15 anos | Álbum Digital</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -685,6 +707,14 @@ footer {
     <button id="admin-exit" class="secundario" hidden>Sair</button>
   </section>
 
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-message"></p>
+      <button id="confirm-submit" value="confirm"></button>
+      <button class="secundario" value="cancel" autofocus>Cancelar</button>
+    </form>
+  </dialog>
   <div id="challenge" hidden></div>
   <footer>
     <div class="frase">
