@@ -178,16 +178,19 @@ async function openGuest() {
   $("retry-access").hidden = true;
   note("access-status", "Verificando seu acesso ao álbum…");
   try {
+    let sessionAuthorized = false;
     if (hasSession) {
       try {
         await photoApi("guest", "session");
+        sessionAuthorized = true;
       } catch (error) {
         if (![400, 401, 403].includes(error.status)) throw error;
         if (error.status !== 403) saveSession("guest", null);
         if (!invitation) throw new Error("Abra novamente o QR Code do convite.");
       }
     }
-    if (invitation) {
+    if (sessionAuthorized) invitation = undefined;
+    if (invitation && !sessionAuthorized) {
       if (!readSession("guest")) {
         keepTokens("guest", await request("/auth/v1/signup", {
           body: { data: {}, gotrue_meta_security: await challenge() },
@@ -195,7 +198,6 @@ async function openGuest() {
       }
       await edge("guest", "album-access", { body: { code: invitation } });
       invitation = undefined;
-      await photoApi("guest", "session");
     }
     $("guest").hidden = false;
     note("access-status", "");
@@ -283,6 +285,8 @@ function clearPreview() {
   $("photo-preview").removeAttribute("src");
   $("photo-preview").hidden = true;
   $("photo-consent").checked = false;
+  $("consent-hint").hidden = false;
+  $("photo-consent").removeAttribute("aria-invalid");
   $("preview").hidden = true;
   $("send-photo").disabled = true;
 }
@@ -300,6 +304,7 @@ $("camera").onchange = async (event) => {
     const image = await makeFrame(file);
     if (generation !== previewGeneration) return;
     draft = { image, id: crypto.randomUUID() };
+    $("send-photo").disabled = false;
     previewUrl = URL.createObjectURL(image);
     $("photo-preview").src = previewUrl;
     $("photo-preview").hidden = false;
@@ -310,11 +315,19 @@ $("camera").onchange = async (event) => {
   }
 };
 $("photo-consent").onchange = () => {
-  $("send-photo").disabled = !draft || !$("photo-consent").checked;
+  $("consent-hint").hidden = $("photo-consent").checked;
+  $("photo-consent").removeAttribute("aria-invalid");
+  if (draft) $("send-photo").disabled = false;
 };
 $("cancel-photo").onclick = clearPreview;
 $("send-photo").onclick = async () => {
-  if (!draft || !$("photo-consent").checked) return;
+  if (!draft) return;
+  if (!$("photo-consent").checked) {
+    $("consent-hint").hidden = false;
+    $("photo-consent").setAttribute("aria-invalid", "true");
+    $("photo-consent").focus();
+    return;
+  }
   const photo = draft;
   for (const id of ["send-photo", "cancel-photo", "photo-consent", "take-photo"]) $(id).disabled = true;
   note("photo-status", "Enviando a foto…");
@@ -561,7 +574,9 @@ footer a { color: #53617a; }
   color: #172c58;
   background: #f5f6fa;
 }
-#confirm-dialog::backdrop { background: rgb(20 41 82 / 45%); }</style>
+#confirm-dialog::backdrop { background: rgb(20 41 82 / 45%); }
+.consent-hint { margin: 8px 0 0; text-align: left; color: #344c77; font-size: 12px; }
+</style>
 <title>Júlia 15 anos | Álbum Digital</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -701,7 +716,8 @@ footer {
   <section id="preview" aria-labelledby="preview-title" hidden>
     <h2 id="preview-title">Sua foto com moldura</h2>
     <img id="photo-preview" alt="Prévia da foto com a moldura da Júlia">
-    <label class="photo-consent"><input id="photo-consent" type="checkbox"> Tenho autorização das pessoas da foto ou dos responsáveis por menores de idade para compartilhar esta imagem no álbum.</label>
+    <label class="photo-consent"><input id="photo-consent" type="checkbox" aria-describedby="consent-hint"> Tenho autorização das pessoas da foto ou dos responsáveis por menores de idade para compartilhar esta imagem no álbum.</label>
+    <p id="consent-hint" class="consent-hint" role="status">Para enviar a foto, aceite o termo marcando a caixinha acima.</p>
     <button id="send-photo" disabled>Enviar foto</button>
     <button id="cancel-photo" class="secundario">Cancelar</button>
     <p id="photo-status" role="status"></p>
