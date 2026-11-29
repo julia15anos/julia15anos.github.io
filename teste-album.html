@@ -445,7 +445,7 @@ function photoCard(photo, mode) {
       if (await confirmPhotoAction("Excluir foto", "A foto será removida permanentemente do álbum.", "Excluir foto")) return manage("delete");
     }));
   } else {
-    const shareButton = makeButton("Compartilhar no Instagram", async () => {
+    const shareButton = makeButton("Compartilhar", async () => {
       if (!photoFile) {
         note("gallery-status", "A foto ainda está carregando. Aguarde ou use Baixar.");
         return;
@@ -774,7 +774,7 @@ footer {
     <label class="photo-consent"><input id="photo-consent" type="checkbox" aria-describedby="consent-hint"> Tenho autorização das pessoas da foto ou dos responsáveis por menores de idade para compartilhar esta imagem no álbum.</label>
     <p id="consent-hint" class="consent-hint" role="status">Para enviar a foto, aceite o termo marcando a caixinha acima.</p>
     <button id="send-photo" disabled>Enviar foto</button>
-    <button id="share-preview" class="secundario" disabled>Compartilhar no Instagram</button>
+    <button id="share-preview" class="secundario" disabled>Compartilhar</button>
     <p class="share-hint">Escolha Instagram ou Stories no menu do celular. Se não aparecer, salve a foto e abra o Instagram.</p>
     <button id="cancel-photo" class="secundario">Cancelar</button>
     <p id="photo-status" role="status"></p>
