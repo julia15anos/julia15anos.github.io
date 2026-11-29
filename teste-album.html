@@ -238,23 +238,25 @@ async function makeFrame(file) {
     const logo = document.querySelector("main > .logo");
     await Promise.all([image.decode(), frame.decode(), logo.decode()]);
 
-    // The server accepts JPEGs up to 1600 pixels, including the frame.
-    const shortSide = Math.min(image.naturalWidth, image.naturalHeight);
-    const scale = Math.min(1, 1540 / (image.naturalWidth + shortSide * 0.132),
-      1540 / (image.naturalHeight + shortSide * 0.365));
-    const width = Math.max(1, Math.round(image.naturalWidth * scale));
-    const height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const unit = Math.max(0.015, Math.min(width, height) / 1000);
+    // 9:16 fits Stories while staying within the server's 1600-pixel limit.
+    const unit = 0.78;
     const side = Math.max(1, Math.round(66 * unit));
     const top = Math.max(1, Math.round(65 * unit));
     const bottom = Math.max(5, Math.round(300 * unit));
     const canvas = document.createElement("canvas");
-    canvas.width = width + side * 2;
-    canvas.height = height + top + bottom;
+    canvas.width = 900;
+    canvas.height = 1600;
+    const width = canvas.width - side * 2;
+    const height = canvas.height - top - bottom;
     const ctx = canvas.getContext("2d", { alpha: false });
     ctx.fillStyle = "#f3eee9";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(image, side, top, width, height);
+    // Center-crop to fill the vertical photo opening without distortion.
+    const cropScale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+    const cropWidth = width / cropScale;
+    const cropHeight = height / cropScale;
+    ctx.drawImage(image, (image.naturalWidth - cropWidth) / 2, (image.naturalHeight - cropHeight) / 2,
+      cropWidth, cropHeight, side, top, width, height);
     drawFrame(ctx, frame, canvas.width, canvas.height, unit);
 
     const logoWidth = 300 * unit;
@@ -290,6 +292,7 @@ function clearPreview() {
   $("photo-consent").removeAttribute("aria-invalid");
   $("preview").hidden = true;
   $("send-photo").disabled = true;
+  $("share-preview").disabled = true;
 }
 
 $("take-photo").onclick = () => $("camera").click();
@@ -306,6 +309,7 @@ $("camera").onchange = async (event) => {
     if (generation !== previewGeneration) return;
     draft = { image, id: crypto.randomUUID() };
     $("send-photo").disabled = false;
+    $("share-preview").disabled = false;
     previewUrl = URL.createObjectURL(image);
     $("photo-preview").src = previewUrl;
     $("photo-preview").hidden = false;
@@ -321,6 +325,36 @@ $("photo-consent").onchange = () => {
   if (draft) $("send-photo").disabled = false;
 };
 $("cancel-photo").onclick = clearPreview;
+function saveImage(blob) {
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(blob);
+  link.href = url;
+  link.download = "Julia-15-anos-story.jpg";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function shareImage(blob, statusId) {
+  const file = new File([blob], "Julia-15-anos-story.jpg", { type: "image/jpeg" });
+  if (!navigator.share || !navigator.canShare?.({ files: [file] })) {
+    saveImage(blob);
+    note(statusId, "Foto salva. Abra o Instagram e selecione a imagem para seu Story.");
+    return;
+  }
+  try {
+    await navigator.share({ files: [file] });
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      saveImage(blob);
+      note(statusId, "Não foi possível abrir o compartilhamento. Abra o Instagram e selecione a foto salva.");
+    }
+  }
+}
+
+$("share-preview").onclick = async () => {
+  if (!draft) return;
+  await shareImage(draft.image, "photo-status");
+};
 $("send-photo").onclick = async () => {
   if (!draft) return;
   if (!$("photo-consent").checked) {
@@ -330,7 +364,7 @@ $("send-photo").onclick = async () => {
     return;
   }
   const photo = draft;
-  for (const id of ["send-photo", "cancel-photo", "photo-consent", "take-photo"]) $(id).disabled = true;
+  for (const id of ["send-photo", "share-preview", "cancel-photo", "photo-consent", "take-photo"]) $(id).disabled = true;
   note("photo-status", "Enviando a foto…");
   try {
     await photoApi("guest", "submit", { id: photo.id }, { body: photo.image, type: "image/jpeg" });
@@ -340,6 +374,7 @@ $("send-photo").onclick = async () => {
   } catch (error) {
     note("photo-status", error.message);
     $("send-photo").disabled = false;
+    $("share-preview").disabled = false;
   } finally {
     for (const id of ["cancel-photo", "photo-consent", "take-photo"]) $(id).disabled = false;
   }
@@ -410,8 +445,23 @@ function photoCard(photo, mode) {
       if (await confirmPhotoAction("Excluir foto", "A foto será removida permanentemente do álbum.", "Excluir foto")) return manage("delete");
     }));
   } else {
+    const shareButton = makeButton("Compartilhar no Instagram", async () => {
+      if (!photoFile) {
+        note("gallery-status", "A foto ainda está carregando. Aguarde ou use Baixar.");
+        return;
+      }
+      await shareImage(photoFile, "gallery-status");
+    });
+    let photoFile;
+    if (photo.url) {
+      fetch(photo.url).then((response) => {
+        if (!response.ok) throw new Error("Foto indisponível");
+        return response.blob();
+      }).then((blob) => { photoFile = blob; }).catch(() => {});
+    }
     actions.append(
       makeButton("Baixar", () => download(photo.id)),
+      shareButton,
       makeButton("Denunciar", async () => {
         if (!await confirmPhotoAction("Denunciar foto", "A denúncia ficará disponível no painel da família da Júlia.", "Enviar denúncia")) return;
         await photoApi("guest", "report", { id: photo.id });
@@ -578,6 +628,7 @@ footer a { color: #53617a; }
 }
 #confirm-dialog::backdrop { background: rgb(20 41 82 / 45%); }
 .consent-hint { margin: 8px 0 0; text-align: left; color: #b42318; font-size: 12px; font-weight: 600; }
+.share-hint { margin: 8px 0; color: #53617a; font-size: 12px; line-height: 1.5; }
 
 #access-status.photo-success { color: #b42318; font-weight: 600; }
 </style>
@@ -723,6 +774,8 @@ footer {
     <label class="photo-consent"><input id="photo-consent" type="checkbox" aria-describedby="consent-hint"> Tenho autorização das pessoas da foto ou dos responsáveis por menores de idade para compartilhar esta imagem no álbum.</label>
     <p id="consent-hint" class="consent-hint" role="status">Para enviar a foto, aceite o termo marcando a caixinha acima.</p>
     <button id="send-photo" disabled>Enviar foto</button>
+    <button id="share-preview" class="secundario" disabled>Compartilhar no Instagram</button>
+    <p class="share-hint">Escolha Instagram ou Stories no menu do celular. Se não aparecer, salve a foto e abra o Instagram.</p>
     <button id="cancel-photo" class="secundario">Cancelar</button>
     <p id="photo-status" role="status"></p>
   </section>
