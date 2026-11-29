@@ -176,6 +176,7 @@ async function openGuest() {
   const hasSession = readSession("guest");
   if (!invitation && !hasSession) return;
   $("retry-access").hidden = true;
+  $("access-status").classList.remove("photo-success");
   note("access-status", "Verificando seu acesso ao álbum…");
   try {
     let sessionAuthorized = false;
@@ -334,6 +335,7 @@ $("send-photo").onclick = async () => {
   try {
     await photoApi("guest", "submit", { id: photo.id }, { body: photo.image, type: "image/jpeg" });
     clearPreview();
+    $("access-status").classList.add("photo-success");
     note("access-status", "Sua foto já está na galeria.");
   } catch (error) {
     note("photo-status", error.message);
@@ -575,7 +577,9 @@ footer a { color: #53617a; }
   background: #f5f6fa;
 }
 #confirm-dialog::backdrop { background: rgb(20 41 82 / 45%); }
-.consent-hint { margin: 8px 0 0; text-align: left; color: #344c77; font-size: 12px; }
+.consent-hint { margin: 8px 0 0; text-align: left; color: #b42318; font-size: 12px; font-weight: 600; }
+
+#access-status.photo-success { color: #b42318; font-weight: 600; }
 </style>
 <title>Júlia 15 anos | Álbum Digital</title>
 
