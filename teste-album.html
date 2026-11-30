@@ -295,6 +295,9 @@ function clearPreview() {
   $("photo-consent").checked = false;
   $("consent-hint").hidden = false;
   $("photo-permission").hidden = true;
+  $("photo-choice").hidden = true;
+  $("share-preview").hidden = true;
+  $("share-hint").hidden = true;
   $("preview").hidden = true;
   $("send-photo").hidden = true;
   $("send-photo").disabled = false;
@@ -314,7 +317,7 @@ $("camera").onchange = async (event) => {
     const image = await makeFrame(file);
     if (generation !== previewGeneration) return;
     draft = { image, id: crypto.randomUUID() };
-    $("photo-permission").hidden = false;
+    $("photo-choice").hidden = false;
     previewUrl = URL.createObjectURL(image);
     $("photo-preview").src = previewUrl;
     $("photo-preview").hidden = false;
@@ -324,11 +327,18 @@ $("camera").onchange = async (event) => {
     if (generation === previewGeneration) note("photo-status", "Não foi possível abrir a foto. Tire outra pelo botão Tirar foto.");
   }
 };
+$("use-photo").onclick = () => {
+  if (!draft) return;
+  $("photo-choice").hidden = true;
+  $("photo-permission").hidden = false;
+  $("photo-consent").focus();
+};
+$("retake-photo").onclick = () => $("camera").click();
 $("photo-consent").onchange = () => {
   $("consent-hint").hidden = $("photo-consent").checked;
   $("photo-consent").removeAttribute("aria-invalid");
   $("share-preview").disabled = !$("photo-consent").checked || !draft;
-  if ($("photo-consent").checked && draft) void sendPhoto();
+  if ($("photo-consent").checked && draft && !draft.sent) void sendPhoto();
 };
 $("cancel-photo").onclick = clearPreview;
 function saveImage(blob) {
@@ -374,7 +384,10 @@ async function sendPhoto() {
   note("photo-status", "Enviando a foto…");
   try {
     await photoApi("guest", "submit", { id: photo.id }, { body: photo.image, type: "image/jpeg" });
+    photo.sent = true;
     $("send-photo").hidden = true;
+    $("share-preview").hidden = false;
+    $("share-hint").hidden = false;
     $("access-status").classList.add("photo-success");
     note("access-status", "Sua foto já está na galeria.");
     note("photo-status", "Sua foto está na galeria!");
@@ -788,14 +801,18 @@ footer {
   <section id="preview" aria-labelledby="preview-title" hidden>
     <h2 id="preview-title">Sua foto com moldura</h2>
     <img id="photo-preview" alt="Prévia da foto com a moldura da Júlia">
+    <div id="photo-choice" hidden>
+      <button id="use-photo">Usar esta foto</button>
+      <button id="retake-photo" class="secundario">Tirar outra</button>
+    </div>
     <div id="photo-permission" hidden>
     <label class="photo-consent"><input id="photo-consent" type="checkbox" aria-describedby="consent-hint"> Tenho autorização das pessoas da foto ou dos responsáveis por menores de idade para compartilhar esta imagem no álbum.</label>
     <p id="consent-hint" class="consent-hint" role="status">Para enviar ou compartilhar a foto, aceite o termo marcando a caixinha acima.</p>
     </div>
     <p id="photo-status" role="status" aria-live="polite"></p>
     <button id="send-photo" hidden>Tentar enviar novamente</button>
-    <button id="share-preview" class="secundario" disabled>Compartilhar</button>
-    <p class="share-hint">Escolha Instagram ou Stories no menu do celular. Se não aparecer, salve a foto e abra o Instagram.</p>
+    <button id="share-preview" class="secundario" hidden disabled>Compartilhar</button>
+    <p id="share-hint" class="share-hint" hidden>Escolha Instagram ou Stories no menu do celular. Se não aparecer, salve a foto e abra o Instagram.</p>
     <button id="cancel-photo" class="secundario">Fechar</button>
   </section>
 
