@@ -284,6 +284,8 @@ async function makeFrame(file) {
 
 function clearPreview() {
   previewGeneration++;
+  $("access-status").classList.remove("photo-success");
+  note("access-status", "");
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = undefined;
   draft = undefined;
@@ -375,7 +377,8 @@ async function sendPhoto() {
     $("send-photo").hidden = true;
     $("access-status").classList.add("photo-success");
     note("access-status", "Sua foto já está na galeria.");
-    note("photo-status", "Sua foto já está na galeria.");
+    note("photo-status", "Sua foto está na galeria!");
+    $("photo-status").scrollIntoView({ block: "center", behavior: "smooth" });
   } catch (error) {
     note("photo-status", error.message);
     $("send-photo").hidden = false;
@@ -789,11 +792,11 @@ footer {
     <label class="photo-consent"><input id="photo-consent" type="checkbox" aria-describedby="consent-hint"> Tenho autorização das pessoas da foto ou dos responsáveis por menores de idade para compartilhar esta imagem no álbum.</label>
     <p id="consent-hint" class="consent-hint" role="status">Para enviar ou compartilhar a foto, aceite o termo marcando a caixinha acima.</p>
     </div>
+    <p id="photo-status" role="status" aria-live="polite"></p>
     <button id="send-photo" hidden>Tentar enviar novamente</button>
     <button id="share-preview" class="secundario" disabled>Compartilhar</button>
     <p class="share-hint">Escolha Instagram ou Stories no menu do celular. Se não aparecer, salve a foto e abra o Instagram.</p>
     <button id="cancel-photo" class="secundario">Fechar</button>
-    <p id="photo-status" role="status"></p>
   </section>
 
   <section id="gallery" aria-labelledby="gallery-title" hidden>
