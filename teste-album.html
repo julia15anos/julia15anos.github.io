@@ -290,21 +290,16 @@ function clearPreview() {
   $("photo-preview").removeAttribute("src");
   $("photo-preview").hidden = true;
   $("photo-consent").removeAttribute("aria-invalid");
+  $("photo-consent").checked = false;
+  $("consent-hint").hidden = false;
+  $("photo-permission").hidden = true;
   $("preview").hidden = true;
   $("send-photo").hidden = true;
   $("send-photo").disabled = false;
   $("share-preview").disabled = true;
 }
 
-$("take-photo").onclick = () => {
-  if (!$("photo-consent").checked) {
-    $("consent-hint").hidden = false;
-    $("photo-consent").setAttribute("aria-invalid", "true");
-    $("photo-consent").focus();
-    return;
-  }
-  $("camera").click();
-};
+$("take-photo").onclick = () => $("camera").click();
 $("camera").onchange = async (event) => {
   const [file] = event.target.files;
   event.target.value = "";
@@ -317,13 +312,12 @@ $("camera").onchange = async (event) => {
     const image = await makeFrame(file);
     if (generation !== previewGeneration) return;
     draft = { image, id: crypto.randomUUID() };
-    $("share-preview").disabled = false;
+    $("photo-permission").hidden = false;
     previewUrl = URL.createObjectURL(image);
     $("photo-preview").src = previewUrl;
     $("photo-preview").hidden = false;
     note("photo-status", "");
     $("preview-title").scrollIntoView({ block: "nearest" });
-    void sendPhoto();
   } catch {
     if (generation === previewGeneration) note("photo-status", "Não foi possível abrir a foto. Tire outra pelo botão Tirar foto.");
   }
@@ -331,6 +325,8 @@ $("camera").onchange = async (event) => {
 $("photo-consent").onchange = () => {
   $("consent-hint").hidden = $("photo-consent").checked;
   $("photo-consent").removeAttribute("aria-invalid");
+  $("share-preview").disabled = !$("photo-consent").checked || !draft;
+  if ($("photo-consent").checked && draft) void sendPhoto();
 };
 $("cancel-photo").onclick = clearPreview;
 function saveImage(blob) {
@@ -360,7 +356,7 @@ async function shareImage(blob, statusId) {
 }
 
 $("share-preview").onclick = async () => {
-  if (!draft) return;
+  if (!draft || !$("photo-consent").checked) return;
   await shareImage(draft.image, "photo-status");
 };
 async function sendPhoto() {
@@ -386,7 +382,8 @@ async function sendPhoto() {
     $("send-photo").disabled = false;
     $("share-preview").disabled = false;
   } finally {
-    for (const id of ["share-preview", "cancel-photo", "photo-consent", "take-photo"]) $(id).disabled = false;
+    for (const id of ["cancel-photo", "photo-consent", "take-photo"]) $(id).disabled = false;
+    $("share-preview").disabled = !$("photo-consent").checked || !draft;
   }
 }
 $("send-photo").onclick = sendPhoto;
@@ -776,8 +773,6 @@ footer {
   <button id="retry-access" hidden>Tentar novamente</button>
 
   <section id="guest" aria-label="Álbum dos convidados" hidden>
-    <label class="photo-consent"><input id="photo-consent" type="checkbox" aria-describedby="consent-hint"> Tenho autorização das pessoas da foto ou dos responsáveis por menores de idade para compartilhar esta imagem no álbum.</label>
-    <p id="consent-hint" class="consent-hint" role="status">Para enviar a foto, aceite o termo marcando a caixinha acima.</p>
     <input id="camera" type="file" accept="image/*" capture="environment" hidden>
     <button id="take-photo">📷 &nbsp; Tirar foto</button>
     <button id="open-gallery" class="secundario">♡ &nbsp; Ver galeria</button>
@@ -790,6 +785,10 @@ footer {
   <section id="preview" aria-labelledby="preview-title" hidden>
     <h2 id="preview-title">Sua foto com moldura</h2>
     <img id="photo-preview" alt="Prévia da foto com a moldura da Júlia">
+    <div id="photo-permission" hidden>
+    <label class="photo-consent"><input id="photo-consent" type="checkbox" aria-describedby="consent-hint"> Tenho autorização das pessoas da foto ou dos responsáveis por menores de idade para compartilhar esta imagem no álbum.</label>
+    <p id="consent-hint" class="consent-hint" role="status">Para enviar ou compartilhar a foto, aceite o termo marcando a caixinha acima.</p>
+    </div>
     <button id="send-photo" hidden>Tentar enviar novamente</button>
     <button id="share-preview" class="secundario" disabled>Compartilhar</button>
     <p class="share-hint">Escolha Instagram ou Stories no menu do celular. Se não aparecer, salve a foto e abra o Instagram.</p>
