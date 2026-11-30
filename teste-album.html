@@ -235,7 +235,9 @@ async function makeFrame(file) {
     image.src = source;
     const frame = new Image();
     frame.src = "moldura-base-julia.png";
-    const logo = document.querySelector("main > .logo");
+    // Use the high-resolution logo intended for light backgrounds.
+    const logo = new Image();
+    logo.src = "logo-julia-claro.png";
     await Promise.all([image.decode(), frame.decode(), logo.decode()]);
 
     // 9:16 fits Stories while staying within the server's 1600-pixel limit.
@@ -752,7 +754,7 @@ footer {
 <body>
 <main>
 
-  <img class="logo" src="logo-julia.png" alt="Júlia 15 anos">
+  <img class="logo" src="logo-julia-claro.png" alt="Júlia 15 anos">
 
   <div class="data">16.01.2027</div>
 
