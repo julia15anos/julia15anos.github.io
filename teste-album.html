@@ -234,43 +234,20 @@ async function makeFrame(file) {
     const image = new Image();
     image.src = source;
     const frame = new Image();
-    frame.src = "moldura-base-julia.png";
-    // Use the high-resolution logo intended for light backgrounds.
-    const logo = new Image();
-    logo.src = "logo-julia-claro.png";
-    await Promise.all([image.decode(), frame.decode(), logo.decode()]);
+    frame.src = "moldura-luxuosa-julia.png";
+    await Promise.all([image.decode(), frame.decode()]);
 
-    // 9:16 fits Stories while staying within the server's 1600-pixel limit.
-    const unit = 0.78;
-    const side = Math.max(1, Math.round(66 * unit));
-    const top = Math.max(1, Math.round(65 * unit));
-    const bottom = Math.max(5, Math.round(300 * unit));
+    // Full-frame portrait photo under the transparent 9:16 frame.
     const canvas = document.createElement("canvas");
     canvas.width = 900;
     canvas.height = 1600;
-    const width = canvas.width - side * 2;
-    const height = canvas.height - top - bottom;
     const ctx = canvas.getContext("2d", { alpha: false });
-    ctx.fillStyle = "#f3eee9";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    // Center-crop to fill the vertical photo opening without distortion.
-    const cropScale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
-    const cropWidth = width / cropScale;
-    const cropHeight = height / cropScale;
+    const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+    const cropWidth = canvas.width / scale;
+    const cropHeight = canvas.height / scale;
     ctx.drawImage(image, (image.naturalWidth - cropWidth) / 2, (image.naturalHeight - cropHeight) / 2,
-      cropWidth, cropHeight, side, top, width, height);
-    drawFrame(ctx, frame, canvas.width, canvas.height, unit);
-
-    const logoWidth = 300 * unit;
-    const logoHeight = logoWidth * 1360 / 1835;
-    const footerY = canvas.height - bottom;
-    ctx.drawImage(logo, 95, 319, 1835, 1360, (canvas.width - logoWidth) / 2,
-      footerY + 13 * unit, logoWidth, logoHeight);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#22355d";
-    ctx.font = Math.max(3, 21 * unit) + "px Georgia, serif";
-    ctx.fillText("16.01.2027", canvas.width / 2, canvas.height - 43 * unit);
+      cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
 
     for (const quality of [0.88, 0.76, 0.64, 0.52, 0.38, 0.25]) {
       const blob = await photoBlob(canvas, quality);
