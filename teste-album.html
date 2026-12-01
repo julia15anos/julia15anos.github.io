@@ -227,20 +227,24 @@ function drawFrame(ctx, frame, width, height, unit) {
   }
 }
 
-async function makeFrame(file) {
+const photoFrameOptions = document.querySelectorAll('input[name="photo-frame"]');
+const selectedFrame = () => document.querySelector('input[name="photo-frame"]:checked');
+
+async function makeFrame(file, frameOption) {
   if (file.size > 35 * 1024 * 1024) throw new Error("A foto é muito grande. Tire outra foto para o álbum.");
   const source = URL.createObjectURL(file);
   try {
     const image = new Image();
     image.src = source;
     const frame = new Image();
-    frame.src = "moldura-luxuosa-julia.png";
+    frame.src = frameOption.closest("label").querySelector("img").src;
     await Promise.all([image.decode(), frame.decode()]);
 
-    // Full-frame portrait photo under the transparent 9:16 frame.
+    // Keep the original story format and preserve the proportions of the second frame.
     const canvas = document.createElement("canvas");
-    canvas.width = 900;
-    canvas.height = 1600;
+    const isStoryFrame = frameOption.value === "luxuosa";
+    canvas.height = isStoryFrame ? 1600 : frame.naturalHeight;
+    canvas.width = isStoryFrame ? 900 : frame.naturalWidth;
     const ctx = canvas.getContext("2d", { alpha: false });
     const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
     const cropWidth = canvas.width / scale;
@@ -282,18 +286,29 @@ function clearPreview() {
   $("share-preview").disabled = true;
 }
 
+for (const option of photoFrameOptions) {
+  option.addEventListener("change", () => {
+    const takePhoto = $("take-photo");
+    takePhoto.disabled = false;
+    note("frame-status", "Moldura selecionada. Toque em Tirar foto.");
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("frame-status").scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "center" });
+  });
+}
+$("take-photo").disabled = !selectedFrame();
 $("take-photo").onclick = () => $("camera").click();
 $("camera").onchange = async (event) => {
   const [file] = event.target.files;
   event.target.value = "";
-  if (!file) return;
+  const frameOption = selectedFrame();
+  if (!file || !frameOption) return;
   clearPreview();
   const generation = previewGeneration;
   $("preview").hidden = false;
   $("guest").hidden = true;
   note("photo-status", "Preparando a moldura…");
   try {
-    const image = await makeFrame(file);
+    const image = await makeFrame(file, frameOption);
     if (generation !== previewGeneration) return;
     draft = { image, id: crypto.randomUUID() };
     $("photo-choice").hidden = false;
@@ -744,6 +759,22 @@ footer {
   color: #344c77;
 }
 
+.album-intro { color: #172c58; font-weight: 600; }
+
+.frame-picker { border: 0; margin: 16px 0 0; padding: 0; min-inline-size: 0; }
+.frame-picker legend { margin: 0 auto; padding: 0; color: #172c58; font: 600 27px 'Cormorant Garamond', Georgia, serif; }
+#frame-instructions { margin: 4px 0 12px; font-size: 12px; }
+.frame-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.frame-option { display: grid; justify-items: center; gap: 6px; padding: 8px 5px; border: 2px solid #b8c2d3; border-radius: 12px; cursor: pointer; background: #fff; }
+.frame-option:has(input:checked) { border-color: #244b91; background: #eaf1ff; }
+.frame-option img { display: block; width: 100%; height: clamp(120px, 44vw, 180px); object-fit: contain; }
+.frame-option span { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
+.frame-option input { margin: 0; accent-color: #244b91; }
+#frame-status { min-height: 0; margin: 0; color: #172c58; font-weight: 600; }
+#frame-status:not(:empty) { margin-top: 12px; }
+#take-photo, #open-gallery { font-size: 17px; font-weight: 600; }
+#take-photo:disabled { opacity: .64; }
+
 .festclick-credit { border-top: 1px solid #d9deea; margin-top: 24px; padding-top: 18px; color: #526483; text-align: center; font-size: 12px; line-height: 1.5; }
 .festclick-credit p { margin: 4px 0; font-size: inherit; }
 .festclick-credit img { display: block; width: min(160px, 70%); height: auto; margin: 8px auto; }
@@ -760,9 +791,9 @@ footer {
 
   <div class="linha"></div>
 
-  <h1>Nosso álbum de memórias</h1><p>Prévia de teste da família</p>
+  <h1>Álbum de fotos</h1><p>Prévia de teste da família</p>
 
-  <p>
+  <p class="album-intro">
     Eternize os momentos especiais desta noite
     e compartilhe suas lembranças conosco.
   </p>
@@ -772,7 +803,22 @@ footer {
 
   <section id="guest" aria-label="Álbum dos convidados" hidden>
     <input id="camera" type="file" accept="image/*" capture="environment" hidden>
-    <button id="take-photo">📷 &nbsp; Tirar foto</button>
+    <fieldset class="frame-picker" aria-describedby="frame-instructions">
+      <legend>Escolha sua moldura</legend>
+      <p id="frame-instructions">Toque para selecionar</p>
+      <div class="frame-options">
+        <label class="frame-option">
+          <img src="moldura-luxuosa-julia.png" width="941" height="1672" alt="">
+          <span><input type="radio" name="photo-frame" value="luxuosa" autocomplete="off"> Luxuosa</span>
+        </label>
+        <label class="frame-option">
+          <img src="Moldura%20Real%20Azul%20para%2015%20Anos.png" width="1087" height="1447" alt="">
+          <span><input type="radio" name="photo-frame" value="real-azul" autocomplete="off"> Real Azul</span>
+        </label>
+      </div>
+    </fieldset>
+    <p id="frame-status" role="status"></p>
+    <button id="take-photo" disabled>📷 &nbsp; Tirar foto</button>
     <button id="open-gallery" class="secundario">♡ &nbsp; Ver galeria</button>
     <details id="privacy">
       <summary>Privacidade das fotos</summary>
