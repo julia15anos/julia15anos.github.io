@@ -448,7 +448,7 @@ function photoCard(photo, mode) {
   } else {
     const shareButton = makeButton("Compartilhar", async () => {
       if (!photoFile) {
-        note("gallery-status", "A foto ainda está carregando. Aguarde ou use Baixar.");
+        note("gallery-status", "A foto ainda está carregando. Aguarde e tente novamente.");
         return;
       }
       await shareImage(photoFile, "gallery-status");
@@ -461,7 +461,6 @@ function photoCard(photo, mode) {
       }).then((blob) => { photoFile = blob; }).catch(() => {});
     }
     actions.append(
-      makeButton("Baixar", () => download(photo.id)),
       shareButton,
       makeButton("Denunciar", async () => {
         if (!await confirmPhotoAction("Denunciar foto", "A denúncia ficará disponível no painel da família da Júlia.", "Enviar denúncia")) return;
