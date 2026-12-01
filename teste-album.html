@@ -299,6 +299,7 @@ function clearPreview() {
   $("share-preview").hidden = true;
   $("share-hint").hidden = true;
   $("preview").hidden = true;
+  $("guest").hidden = false;
   $("send-photo").hidden = true;
   $("send-photo").disabled = false;
   $("share-preview").disabled = true;
@@ -312,6 +313,7 @@ $("camera").onchange = async (event) => {
   clearPreview();
   const generation = previewGeneration;
   $("preview").hidden = false;
+  $("guest").hidden = true;
   note("photo-status", "Preparando a moldura…");
   try {
     const image = await makeFrame(file);
@@ -388,9 +390,8 @@ async function sendPhoto() {
     $("send-photo").hidden = true;
     $("share-preview").hidden = false;
     $("share-hint").hidden = false;
-    $("access-status").classList.add("photo-success");
-    note("access-status", "Sua foto já está na galeria.");
-    note("photo-status", "Sua foto está na galeria!");
+    $("photo-permission").hidden = true;
+    note("photo-status", "Sua foto foi salva na galeria!");
     $("photo-status").scrollIntoView({ block: "center", behavior: "smooth" });
   } catch (error) {
     note("photo-status", error.message);
