@@ -240,11 +240,10 @@ async function makeFrame(file, frameOption) {
     frame.src = frameOption.closest("label").querySelector("img").src;
     await Promise.all([image.decode(), frame.decode()]);
 
-    // Keep the original story format and preserve the proportions of the second frame.
+    // Both frames use the portrait story format.
     const canvas = document.createElement("canvas");
-    const isStoryFrame = frameOption.value === "luxuosa";
-    canvas.height = isStoryFrame ? 1600 : frame.naturalHeight;
-    canvas.width = isStoryFrame ? 900 : frame.naturalWidth;
+    canvas.height = 1600;
+    canvas.width = 900;
     const ctx = canvas.getContext("2d", { alpha: false });
     const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
     const cropWidth = canvas.width / scale;
@@ -812,7 +811,7 @@ footer {
           <span><input type="radio" name="photo-frame" value="luxuosa" autocomplete="off"> Luxuosa</span>
         </label>
         <label class="frame-option">
-          <img src="Moldura%20Real%20Azul%20para%2015%20Anos.png" width="1087" height="1447" alt="">
+          <img src="moldura-real-julia.png" width="941" height="1672" alt="">
           <span><input type="radio" name="photo-frame" value="real-azul" autocomplete="off"> Real Azul</span>
         </label>
       </div>
