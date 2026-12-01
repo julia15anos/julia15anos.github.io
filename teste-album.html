@@ -387,12 +387,11 @@ async function sendPhoto() {
   try {
     await photoApi("guest", "submit", { id: photo.id }, { body: photo.image, type: "image/jpeg" });
     photo.sent = true;
-    $("send-photo").hidden = true;
-    $("share-preview").hidden = false;
-    $("share-hint").hidden = false;
-    $("photo-permission").hidden = true;
-    note("photo-status", "Sua foto foi salva na galeria!");
-    $("photo-status").scrollIntoView({ block: "center", behavior: "smooth" });
+    clearPreview();
+    $("guest").hidden = true;
+    $("gallery-success").hidden = false;
+    note("gallery-success", "Sua foto foi salva na galeria!");
+    void showGallery("guest", 0);
   } catch (error) {
     note("photo-status", error.message);
     $("send-photo").hidden = false;
@@ -503,6 +502,7 @@ async function showGallery(mode, page) {
   galleryMode = mode;
   galleryPage = page;
   $("gallery").hidden = false;
+  if (mode === "guest") $("guest").hidden = true;
   $("gallery-items").replaceChildren();
   $("gallery-pages").hidden = true;
   note("gallery-title", mode === "admin" ? "Gerenciar fotos" : "Galeria");
@@ -525,6 +525,9 @@ async function showGallery(mode, page) {
 function closeGallery() {
   galleryRequest++;
   $("gallery").hidden = true;
+  $("gallery-success").hidden = true;
+  note("gallery-success", "");
+  if (galleryMode === "guest") $("guest").hidden = false;
   $("gallery-items").replaceChildren();
 }
 
@@ -657,6 +660,8 @@ footer a { color: #53617a; }
 
 #access-status.photo-success { color: #b42318; font-weight: 600; }
 #photo-status { color: #b42318; font-weight: 600; }
+
+.gallery-success { color: #b42318; font-weight: 600; margin: 12px 0; }
 </style>
 <title>Júlia 15 anos | Álbum Digital</title>
 
@@ -819,6 +824,7 @@ footer {
 
   <section id="gallery" aria-labelledby="gallery-title" hidden>
     <h2 id="gallery-title">Galeria</h2>
+    <p id="gallery-success" class="gallery-success" role="status" hidden></p>
     <p id="gallery-status" role="status"></p>
     <div id="gallery-items" class="photos"></div>
     <nav id="gallery-pages" aria-label="Páginas de fotos" hidden>
