@@ -1,145 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Júlia 15 anos | Álbum Digital</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2f0039">
+  <meta name="description" content="O site da FestClick, fotos para eventos, está em preparação. Acompanhe as novidades no Instagram @festclick.br.">
+  <title>FestClick | Site em preparação</title>
+  <style>
+    html {
+      background-color: #2f0039;
+    }
 
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    body {
+      margin: 0;
+    }
 
-<style>
-* {
-  box-sizing: border-box;
-}
+    main {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(ellipse at center, #792582, #2f0039 78%);
+    }
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #e4eaf5, #ffffff, #dce4f3);
-  color: #172c58;
-  font-family: 'Montserrat', sans-serif;
-  text-align: center;
-  padding: 20px;
-}
+    .arte {
+      position: relative;
+      width: min(100%, 91.3872vh);
+      width: min(100%, 91.3872svh);
+      min-width: min(100%, 320px);
+    }
 
-main {
-  width: 100%;
-  max-width: 440px;
-  padding: 24px 28px 35px;
-  background: linear-gradient(160deg, #ffffff, #f5f6fa);
-  border: 1px solid #b8c2d3;
-  border-radius: 24px;
-  box-shadow: 0 12px 40px rgba(20, 40, 80, 0.12);
-}
+    .arte img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
 
-.logo {
-  width: 100%;
-  max-width: 320px;
-  display: block;
-  margin: -20px auto -25px;
-}
+    .instagram {
+      position: absolute;
+      inset: 82.6% 16.4% 6% 15.5%;
+      border-radius: 999px;
+    }
 
-.data {
-  font-size: 12px;
-  letter-spacing: 4px;
-  color: #63718a;
-  margin: 0 0 25px;
-}
-
-.linha {
-  width: 70px;
-  height: 1px;
-  background: #a7b3c9;
-  margin: 22px auto;
-}
-
-h1 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 32px;
-  font-weight: 600;
-  line-height: 1.1;
-  margin: 15px 0;
-}
-
-p {
-  font-size: 13px;
-  line-height: 1.8;
-  color: #53617a;
-  margin-bottom: 25px;
-}
-
-button {
-  width: 100%;
-  min-height: 55px;
-  margin-top: 12px;
-  padding: 15px;
-  border: 1px solid #a8b6ce;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #142952, #284c91);
-  color: #ffffff;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.secundario {
-  background: #ffffff;
-  color: #172c58;
-}
-
-button:disabled {
-  cursor: not-allowed;
-}
-
-footer {
-  margin-top: 28px;
-  color: #63718a;
-  font-size: 11px;
-  line-height: 1.8;
-}
-
-.frase {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 21px;
-  font-style: italic;
-  color: #344c77;
-}
-</style>
+    .instagram:focus-visible {
+      outline: 3px solid #ffde75;
+      outline-offset: 3px;
+      box-shadow: 0 0 0 8px #350541;
+    }
+  </style>
 </head>
-
 <body>
-<main>
-
-  <img class="logo" src="logo-julia.png" alt="Júlia 15 anos">
-
-  <div class="data">16.01.2027</div>
-
-  <div class="linha"></div>
-
-  <h1>Nosso álbum de memórias</h1>
-
-  <p>
-    Eternize os momentos especiais desta noite
-    e compartilhe suas lembranças conosco.
-  </p>
-
-  <button disabled>📷 &nbsp; Tirar foto</button>
-
-  <button class="secundario" disabled>
-    ♡ &nbsp; Ver galeria
-  </button>
-
-  <footer>
-    <div class="frase">
-      Cada momento, uma lembrança.
+  <main>
+    <div class="arte">
+      <img
+        src="festclick.png"
+        width="1199"
+        height="1312"
+        alt="FestClick, fotos para eventos. Site em preparação. Enquanto isso, acompanhe as novidades no Instagram."
+      >
+      <a
+        class="instagram"
+        href="https://www.instagram.com/festclick.br/"
+        aria-label="Visite o perfil @festclick.br no Instagram"
+      ></a>
     </div>
-    <div>Álbum em preparação</div>
-  </footer>
-
-</main>
+  </main>
 </body>
 </html>
