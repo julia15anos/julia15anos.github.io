@@ -3,169 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5ebfa">
+  <meta name="theme-color" content="#290837">
   <meta name="description" content="O site da FestClick, fotos para eventos, está em preparação. Acompanhe as novidades no Instagram @festclick.br.">
   <title>FestClick | Site em preparação</title>
   <style>
-    :root {
-      color-scheme: light;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      color: #12183a;
-      background: #f5ebfa;
-    }
-
-    * { box-sizing: border-box; }
+    html { background: #290837; }
     body { margin: 0; }
 
     main {
+      display: grid;
+      place-items: center;
       min-height: 100vh;
       min-height: 100svh;
-      display: grid;
-      align-items: center;
-      padding: clamp(1.5rem, 6vw, 5.5rem);
-      background:
-        radial-gradient(ellipse at 94% 4%, #edd0f6, transparent 52%),
-        radial-gradient(ellipse at 3% 100%, #f0d8f6, transparent 54%),
-        #fcf8fd;
-      border-top: 4px solid #831183;
+      background: radial-gradient(ellipse at center, #62206f, #290837 78%);
     }
 
-    .hotsite {
-      width: min(100%, 77rem);
-      margin-inline: auto;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-      align-items: center;
-      gap: clamp(2.5rem, 6vw, 6.5rem);
-    }
-
-    .marca {
+    .arte {
       position: relative;
-      width: min(100%, 15rem);
-      aspect-ratio: 1960 / 730;
-      overflow: hidden;
-      margin-bottom: clamp(1.8rem, 4vw, 3.25rem);
+      width: min(100%, max(20rem, 66.6667vh));
+      width: min(100%, max(20rem, 66.6667svh));
     }
 
-    .marca img, .ilustracao img {
-      position: absolute;
+    .arte img {
       display: block;
-      max-width: none;
+      width: 100%;
       height: auto;
     }
 
-    .marca img {
-      width: 102.0408%;
-      left: -1.0204%;
-      top: -82.1918%;
-    }
-
-    h1 {
-      max-width: 15ch;
-      margin: 0;
-      font-size: clamp(2.1rem, 1.5rem + 2.55vw, 4.55rem);
-      font-weight: 800;
-      line-height: 1.06;
-      letter-spacing: -.048em;
-    }
-
-    h1 span { color: #80107e; }
-
-    p {
-      max-width: 34ch;
-      margin: 1.25rem 0 1.6rem;
-      font-size: clamp(1rem, .93rem + .35vw, 1.19rem);
-      line-height: 1.55;
-      color: #46415d;
-    }
-
     .instagram {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: .7rem;
-      min-height: 3.25rem;
-      max-width: 100%;
-      padding: .8rem 1.3rem;
-      border: 1px solid #6d076f;
-      border-radius: 999px;
-      color: #fff;
-      background: linear-gradient(135deg, #88128b, #600568);
-      box-shadow: 0 .5rem 1.25rem #69076b26;
-      font-weight: 700;
-      text-decoration: none;
-      overflow-wrap: anywhere;
-    }
-
-    .instagram:hover { background: #56005b; }
-    .instagram:focus-visible { outline: 3px solid #78117d; outline-offset: 4px; }
-
-    .icone-instagram {
-      position: relative;
-      flex: 0 0 1.2rem;
-      height: 1.2rem;
-      border: 1.75px solid currentColor;
-      border-radius: 30%;
-    }
-
-    .icone-instagram::before, .icone-instagram::after {
-      content: "";
       position: absolute;
-      border-radius: 50%;
+      top: 87.4%;
+      left: 16.2%;
+      right: 16.4%;
+      height: max(44px, 8.2%);
+      transform: translateY(-50%);
+      border-radius: 999px;
     }
 
-    .icone-instagram::before { inset: 23%; border: 1.5px solid currentColor; }
-    .icone-instagram::after { top: 12%; right: 12%; width: 2.5px; height: 2.5px; background: currentColor; }
-
-    figure {
-      min-width: 0;
-      margin: 0;
-      padding: clamp(.5rem, 1vw, .82rem);
-      border: 1px solid #ead9f1;
-      border-radius: clamp(1.25rem, 3vw, 2.25rem);
-      background: #ffffffcc;
-      box-shadow: 0 1.5rem 4rem #58215d21;
+    .instagram:focus-visible {
+      outline: 3px solid #ffe085;
+      outline-offset: 3px;
+      box-shadow: 0 0 0 8px #360841;
     }
 
-    .ilustracao {
-      position: relative;
-      overflow: hidden;
-      aspect-ratio: 928 / 410;
-      border-radius: clamp(.85rem, 2.35vw, 1.6rem);
-      background: #f3e5f8;
-    }
-
-    .ilustracao img {
-      width: 129.2026%;
-      left: -14.5474%;
-      top: -95.3659%;
-    }
-
-    @media (max-width: 48rem) {
-      main { padding-block: clamp(2rem, 8vw, 4rem); }
-      .hotsite { grid-template-columns: minmax(0, 1fr); max-width: 33rem; }
+    @media (max-width: 40rem) and (orientation: portrait) {
+      .arte { width: 100%; }
     }
   </style>
 </head>
 <body>
   <main>
-    <div class="hotsite">
-      <div>
-        <div class="marca">
-          <img src="festclick-marca.png" alt="FestClick — Fotos para Eventos" width="2000" height="2000">
-        </div>
-        <h1>Estamos preparando um site <span>especial para você!</span></h1>
-        <p>Enquanto isso, conheça a FestClick e acompanhe as novidades no Instagram.</p>
-        <a class="instagram" href="https://www.instagram.com/festclick.br/" aria-label="Visite @festclick.br no Instagram">
-          <span class="icone-instagram" aria-hidden="true"></span>
-          @festclick.br
-        </a>
-      </div>
-      <figure>
-        <div class="ilustracao">
-          <img src="festclick.png" alt="Computador com o aviso ‘Site em preparação’, ao lado de uma claquete." width="1199" height="1312">
-        </div>
-      </figure>
+    <div class="arte">
+      <img
+        src="festclick-preparacao.png"
+        width="1024"
+        height="1536"
+        alt="FestClick, fotos para eventos. Site em preparação. Estamos preparando um site especial para você! Enquanto isso, acompanhe as novidades, conheça a FestClick e curta nossa página no Instagram."
+      >
+      <a
+        class="instagram"
+        href="https://www.instagram.com/festclick.br/"
+        aria-label="Visite @festclick.br no Instagram"
+      ></a>
     </div>
   </main>
 </body>
