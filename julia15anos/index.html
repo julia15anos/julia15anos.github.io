@@ -316,10 +316,18 @@ async function openCamera(from = "guest") {
   $("camera-screen").hidden = false;
   $("capture-photo").disabled = true;
   $("switch-camera").disabled = true;
-  note("camera-status", "Abrindo a câmera…");
+  $("retry-camera").hidden = true;
+  $("camera-title").scrollIntoView({ block: "start" });
+  note("camera-status", "Abrindo a câmera… Se o celular pedir permissão, toque em Permitir.");
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("unavailable");
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: cameraFacing } }, audio: false });
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: cameraFacing } }, audio: false });
+    } catch (error) {
+      if (!["OverconstrainedError", "NotFoundError"].includes(error.name) || generation !== cameraGeneration) throw error;
+      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
     if (generation !== cameraGeneration) {
       stream.getTracks().forEach((track) => track.stop());
       return;
@@ -327,7 +335,20 @@ async function openCamera(from = "guest") {
     cameraStream = stream;
     const video = $("camera-video");
     video.srcObject = stream;
-    await video.play();
+    // Some Android browsers do not settle play() promptly when the camera starts.
+    // The video element is muted and has autoplay/playsinline; actual frames decide readiness.
+    const playing = video.play();
+    if (playing?.catch) playing.catch(() => {});
+    await new Promise((resolve, reject) => {
+      const started = Date.now();
+      const check = () => {
+        if (generation !== cameraGeneration) return resolve();
+        if (video.videoWidth && video.videoHeight && video.readyState >= 2) return resolve();
+        if (Date.now() - started >= 12000) return reject(new Error("camera-timeout"));
+        setTimeout(check, 150);
+      };
+      check();
+    });
     if (generation !== cameraGeneration) return;
     $("capture-photo").disabled = false;
     $("switch-camera").disabled = false;
@@ -335,13 +356,15 @@ async function openCamera(from = "guest") {
   } catch (error) {
     if (generation !== cameraGeneration) return;
     stopCamera();
+    $("retry-camera").hidden = false;
     note("camera-status", error.name === "NotAllowedError"
       ? "Permita o acesso à câmera nas configurações do navegador e tente novamente."
-      : "Não foi possível abrir a câmera. Verifique se ela está disponível e tente novamente.");
+      : "A câmera não ficou pronta. Feche outros aplicativos que a estejam usando e toque em Tentar novamente.");
   }
 }
 
 $("take-photo").onclick = () => openCamera("guest");
+$("retry-camera").onclick = () => openCamera(cameraReturn);
 $("switch-camera").onclick = () => {
   cameraFacing = cameraFacing === "environment" ? "user" : "environment";
   void openCamera(cameraReturn);
@@ -902,6 +925,7 @@ footer {
     <video id="camera-video" autoplay playsinline muted aria-label="Imagem da câmera"></video>
     <p id="camera-status" role="status" aria-live="polite"></p>
     <button id="capture-photo" disabled>📷 &nbsp; Tirar foto</button>
+    <button id="retry-camera" class="secundario" hidden>Tentar novamente</button>
     <button id="switch-camera" class="secundario" disabled>Trocar câmera</button>
     <button id="close-camera" class="secundario">Voltar</button>
   </section>
