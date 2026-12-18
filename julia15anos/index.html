@@ -295,106 +295,12 @@ for (const option of photoFrameOptions) {
   });
 }
 $("take-photo").disabled = !selectedFrame();
-let cameraStream;
-let cameraGeneration = 0;
-let cameraFacing = "environment";
-let cameraReturn = "guest";
-
-function stopCamera() {
-  cameraGeneration++;
-  cameraStream?.getTracks().forEach((track) => track.stop());
-  cameraStream = undefined;
-  $("camera-video").srcObject = null;
-}
-
-async function openCamera(from = "guest") {
-  cameraReturn = from;
-  stopCamera();
-  const generation = cameraGeneration;
-  $("guest").hidden = true;
-  $("preview").hidden = true;
-  $("camera-screen").hidden = false;
-  $("capture-photo").disabled = true;
-  $("switch-camera").disabled = true;
-  $("retry-camera").hidden = true;
-  $("camera-title").scrollIntoView({ block: "start" });
-  note("camera-status", "Abrindo a câmera… Se o celular pedir permissão, toque em Permitir.");
-  try {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error("unavailable");
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: cameraFacing } }, audio: false });
-    } catch (error) {
-      if (!["OverconstrainedError", "NotFoundError"].includes(error.name) || generation !== cameraGeneration) throw error;
-      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-    }
-    if (generation !== cameraGeneration) {
-      stream.getTracks().forEach((track) => track.stop());
-      return;
-    }
-    cameraStream = stream;
-    const video = $("camera-video");
-    video.srcObject = stream;
-    // Some Android browsers do not settle play() promptly when the camera starts.
-    // The video element is muted and has autoplay/playsinline; actual frames decide readiness.
-    const playing = video.play();
-    if (playing?.catch) playing.catch(() => {});
-    await new Promise((resolve, reject) => {
-      const started = Date.now();
-      const check = () => {
-        if (generation !== cameraGeneration) return resolve();
-        if (video.videoWidth && video.videoHeight && video.readyState >= 2) return resolve();
-        if (Date.now() - started >= 12000) return reject(new Error("camera-timeout"));
-        setTimeout(check, 150);
-      };
-      check();
-    });
-    if (generation !== cameraGeneration) return;
-    $("capture-photo").disabled = false;
-    $("switch-camera").disabled = false;
-    note("camera-status", "");
-  } catch (error) {
-    if (generation !== cameraGeneration) return;
-    stopCamera();
-    $("retry-camera").hidden = false;
-    note("camera-status", error.name === "NotAllowedError"
-      ? "Permita o acesso à câmera nas configurações do navegador e tente novamente."
-      : "A câmera não ficou pronta. Feche outros aplicativos que a estejam usando e toque em Tentar novamente.");
-  }
-}
-
-$("take-photo").onclick = () => openCamera("guest");
-$("retry-camera").onclick = () => openCamera(cameraReturn);
-$("switch-camera").onclick = () => {
-  cameraFacing = cameraFacing === "environment" ? "user" : "environment";
-  void openCamera(cameraReturn);
-};
-$("close-camera").onclick = () => {
-  stopCamera();
-  $("camera-screen").hidden = true;
-  $(cameraReturn).hidden = false;
-};
-window.addEventListener("pagehide", stopCamera);
-$("capture-photo").onclick = async () => {
+$("take-photo").onclick = () => $("camera").click();
+$("camera").onchange = async (event) => {
+  const [file] = event.target.files;
+  event.target.value = "";
   const frameOption = selectedFrame();
-  const video = $("camera-video");
-  if (!cameraStream || !frameOption || !video.videoWidth || !video.videoHeight) {
-    note("camera-status", "Aguarde a câmera ficar pronta e tente novamente.");
-    return;
-  }
-  $("capture-photo").disabled = true;
-  const snapshot = document.createElement("canvas");
-  snapshot.width = video.videoWidth;
-  snapshot.height = video.videoHeight;
-  snapshot.getContext("2d", { alpha: false }).drawImage(video, 0, 0);
-  const file = await photoBlob(snapshot, 0.95);
-  if (!file) {
-    $("capture-photo").disabled = false;
-    note("camera-status", "Não foi possível tirar a foto. Tente novamente.");
-    return;
-  }
-  stopCamera();
-  $("camera-screen").hidden = true;
+  if (!file || !frameOption) return;
   clearPreview();
   const generation = previewGeneration;
   $("preview").hidden = false;
@@ -420,7 +326,7 @@ $("use-photo").onclick = () => {
   $("photo-permission").hidden = false;
   $("photo-consent").focus();
 };
-$("retake-photo").onclick = () => openCamera("preview");
+$("retake-photo").onclick = () => $("camera").click();
 $("photo-consent").onchange = () => {
   $("consent-hint").hidden = $("photo-consent").checked;
   $("photo-consent").removeAttribute("aria-invalid");
@@ -867,8 +773,6 @@ footer {
 #frame-status:not(:empty) { margin-top: 12px; }
 #take-photo, #open-gallery { font-size: 17px; font-weight: 600; }
 #take-photo:disabled { opacity: .64; }
-#camera-video { display: block; width: 100%; max-height: 65vh; object-fit: contain; background: #081a3b; border-radius: 12px; }
-#camera-status { min-height: 1.4em; }
 
 .festclick-credit { border-top: 1px solid #d9deea; margin-top: 24px; padding-top: 18px; color: #526483; text-align: center; font-size: 12px; line-height: 1.5; }
 .festclick-credit p { margin: 4px 0; font-size: inherit; }
@@ -897,6 +801,7 @@ footer {
   <button id="retry-access" hidden>Tentar novamente</button>
 
   <section id="guest" aria-label="Álbum dos convidados" hidden>
+    <input id="camera" type="file" accept="image/*" capture="environment" hidden>
     <fieldset class="frame-picker" aria-describedby="frame-instructions">
       <legend>Escolha sua moldura</legend>
       <p id="frame-instructions">Toque para selecionar</p>
@@ -918,16 +823,6 @@ footer {
       <summary>Privacidade das fotos</summary>
       <p>Envie apenas fotos de pessoas que concordaram com o compartilhamento. Para menores de idade, converse com o responsável. Ao enviar, a foto com moldura fica disponível para os convidados do álbum verem e baixarem. Fale com a família da Júlia para pedir a retirada de uma foto ou use o botão Denunciar na galeria.</p>
     </details>
-  </section>
-
-  <section id="camera-screen" aria-labelledby="camera-title" hidden>
-    <h2 id="camera-title">Tirar foto</h2>
-    <video id="camera-video" autoplay playsinline muted aria-label="Imagem da câmera"></video>
-    <p id="camera-status" role="status" aria-live="polite"></p>
-    <button id="capture-photo" disabled>📷 &nbsp; Tirar foto</button>
-    <button id="retry-camera" class="secundario" hidden>Tentar novamente</button>
-    <button id="switch-camera" class="secundario" disabled>Trocar câmera</button>
-    <button id="close-camera" class="secundario">Voltar</button>
   </section>
 
   <section id="preview" aria-labelledby="preview-title" hidden>
